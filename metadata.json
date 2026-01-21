@@ -1,0 +1,7 @@
+{
+  "name": "2026 Agentic Architect",
+  "description": "AI Software Architect for Spec-Driven Development using Gemini 2.5 Flash and Google Search Grounding.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
