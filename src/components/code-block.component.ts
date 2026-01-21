@@ -16,61 +16,55 @@ declare var hljs: any;
       <!-- Header -->
       <div 
         (click)="toggleExpanded()"
-        class="flex-none flex items-center justify-between px-4 py-2.5 bg-[#1e2227] border-b border-black/40 cursor-pointer select-none transition-colors hover:bg-[#252930]"
+        class="flex-none flex items-center justify-between px-4 py-2 bg-[#1e2227] border-b border-[#000000]/40 cursor-pointer select-none transition-colors hover:bg-[#252930] h-10"
         title="{{ isExpanded() ? 'Collapse' : 'Expand' }} code block">
         
         <div class="flex items-center gap-4">
-            <!-- Window Controls (OS Style) -->
-            <div class="flex gap-2 group/lights items-center">
-                <!-- Close (Red) - Always Collapses -->
+            <!-- Window Controls (macOS Traffic Lights) -->
+            <div class="flex gap-1.5 group/lights items-center mr-2">
+                <!-- Close (Red) -->
                 <div (click)="$event.stopPropagation(); collapse()" 
-                     class="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e] flex items-center justify-center cursor-pointer shadow-sm transition-transform hover:scale-105 active:scale-95"
+                     class="w-3 h-3 rounded-full bg-[#ff5f56] border-[0.5px] border-[#e0443e] flex items-center justify-center cursor-pointer shadow-sm transition-transform active:scale-95"
                      title="Close">
                    <i class="fa-solid fa-xmark text-[6px] text-[#4d0000] opacity-0 group-hover/lights:opacity-100 transition-opacity font-bold"></i>
                 </div>
-                <!-- Minimize (Yellow) - Toggles Expansion -->
+                <!-- Minimize (Yellow) -->
                 <div (click)="$event.stopPropagation(); toggleExpanded()"
-                     class="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dea123] flex items-center justify-center cursor-pointer shadow-sm transition-transform hover:scale-105 active:scale-95"
+                     class="w-3 h-3 rounded-full bg-[#ffbd2e] border-[0.5px] border-[#dea123] flex items-center justify-center cursor-pointer shadow-sm transition-transform active:scale-95"
                      [title]="isExpanded() ? 'Minimize' : 'Restore'">
                    <i class="fa-solid fa-minus text-[6px] text-[#4d2d00] opacity-0 group-hover/lights:opacity-100 transition-opacity font-bold"></i>
                 </div>
-                <!-- Maximize (Green) - Toggles Fullscreen -->
+                <!-- Maximize (Green) -->
                 <div (click)="$event.stopPropagation(); toggleFullscreen()"
-                     class="w-3 h-3 rounded-full bg-[#27c93f] border border-[#1aab29] flex items-center justify-center cursor-pointer shadow-sm transition-transform hover:scale-105 active:scale-95"
+                     class="w-3 h-3 rounded-full bg-[#27c93f] border-[0.5px] border-[#1aab29] flex items-center justify-center cursor-pointer shadow-sm transition-transform active:scale-95"
                      [title]="isFullscreen() ? 'Exit Fullscreen' : 'Enter Fullscreen'">
                    <i [class]="isFullscreen() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" 
                       class="text-[6px] text-[#003300] opacity-0 group-hover/lights:opacity-100 transition-opacity font-bold"></i>
                 </div>
             </div>
 
-            <!-- Separator -->
-            <div class="h-4 w-px bg-slate-700/50 mx-1"></div>
-            
             <!-- Context Info -->
-            <div class="flex items-center gap-2 text-slate-500">
-                <i class="fa-solid fa-terminal text-[10px]"></i>
-                <span class="text-xs font-mono font-medium tracking-tight group-hover:text-slate-300 transition-colors">{{ displayLanguage() }}</span>
+            <div class="flex items-center gap-2 text-slate-500 border-l border-white/5 pl-4">
+                <i class="fa-solid fa-terminal text-[10px] opacity-70"></i>
+                <span class="text-xs font-mono font-medium tracking-tight text-slate-400">{{ displayLanguage() }}</span>
                 @if (detectedFilename()) {
-                  <span class="text-xs font-mono text-emerald-500/80 ml-2 border-l border-slate-700 pl-2">
-                    <i class="fa-regular fa-file mr-1"></i>{{ detectedFilename() }}
+                  <span class="text-xs font-mono text-emerald-500/90 ml-2 flex items-center gap-1.5">
+                    <i class="fa-regular fa-file text-[10px]"></i>
+                    {{ detectedFilename() }}
                   </span>
                 }
             </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center gap-1">
-             <span class="hidden sm:inline text-[10px] text-slate-600 font-mono mr-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                {{ isExpanded() ? (isPreviewMode() ? 'PREVIEW MODE' : 'READ-ONLY') : 'COLLAPSED' }}
-            </span>
-
-            <!-- Preview Toggle (HTML/SVG only) -->
+        <div class="flex items-center gap-1 opacity-60 hover:opacity-100 transition-opacity">
+            
+            <!-- Preview Toggle -->
             @if (canPreview()) {
-               <!-- Refresh Button (Only in Preview) -->
                @if (isPreviewMode()) {
                  <button 
                   (click)="$event.stopPropagation(); refreshPreview()" 
-                  class="flex items-center justify-center w-6 h-6 rounded transition-all duration-200 focus:outline-none border border-transparent text-slate-500 hover:text-slate-200 hover:bg-white/10"
+                  class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
                   title="Refresh Preview">
                   <i class="fa-solid fa-rotate-right text-[10px]"></i>
                 </button>
@@ -78,44 +72,43 @@ declare var hljs: any;
 
                <button 
                 (click)="$event.stopPropagation(); togglePreview()" 
-                class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2.5 rounded transition-all duration-200 focus:outline-none border"
+                class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2 rounded transition-all"
                 [class]="isPreviewMode() 
-                  ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' 
-                  : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 hover:text-emerald-300'"
+                  ? 'bg-purple-500/20 text-purple-300' 
+                  : 'hover:bg-emerald-500/10 hover:text-emerald-300 text-slate-400'"
                 title="Toggle UI Preview (GUI)">
                 <i [class]="isPreviewMode() ? 'fa-solid fa-code' : 'fa-solid fa-play'"></i>
-                <span class="hidden sm:inline">{{ isPreviewMode() ? 'CODE' : 'RUN GUI' }}</span>
+                <span class="hidden sm:inline">{{ isPreviewMode() ? 'CODE' : 'PREVIEW' }}</span>
               </button>
             }
 
-            <!-- Download Button -->
+            <!-- Download -->
             <button 
                 (click)="$event.stopPropagation(); downloadCode()" 
-                class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2.5 rounded transition-all duration-200 focus:outline-none border border-transparent text-slate-500 hover:text-blue-300 hover:bg-blue-500/10"
+                class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
                 title="Download as file">
-                <i class="fa-solid fa-download"></i>
-                <span class="hidden sm:inline">SAVE</span>
+                <i class="fa-solid fa-download text-[10px]"></i>
             </button>
 
-            <!-- Fullscreen Button -->
+            <!-- Fullscreen -->
             <button 
               (click)="$event.stopPropagation(); toggleFullscreen()" 
-              class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2.5 rounded transition-all duration-200 focus:outline-none border border-transparent text-slate-500 hover:text-slate-200 hover:bg-white/5"
+              class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
               [title]="isFullscreen() ? 'Exit Fullscreen' : 'Enter Fullscreen'">
-              <i [class]="isFullscreen() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'"></i> 
+              <i [class]="isFullscreen() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" class="text-[10px]"></i> 
             </button>
 
-            <!-- Copy Button -->
+            <!-- Copy -->
             <button 
               (click)="$event.stopPropagation(); copyToClipboard()" 
-              class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2.5 rounded transition-all duration-200 focus:outline-none border border-transparent"
+              class="flex items-center gap-1.5 text-[10px] font-mono font-bold py-1 px-2 rounded transition-all ml-1"
               [class]="copied() 
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
-                : 'text-slate-500 hover:text-emerald-300 hover:bg-emerald-500/10'">
+                ? 'bg-emerald-500/20 text-emerald-400' 
+                : 'hover:bg-white/10 text-slate-400 hover:text-white'">
               @if (copied()) {
-                <i class="fa-solid fa-check"></i>
+                <i class="fa-solid fa-check"></i> <span class="hidden sm:inline">COPIED</span>
               } @else {
-                <i class="fa-regular fa-copy"></i>
+                <i class="fa-regular fa-copy"></i> <span class="hidden sm:inline">COPY</span>
               }
             </button>
         </div>
@@ -135,30 +128,17 @@ declare var hljs: any;
             </div>
         } @else {
             <!-- Code Mode -->
-            <pre class="m-0 p-4 overflow-auto text-[13px] leading-relaxed font-mono custom-scrollbar h-full w-full bg-[#282c34]"><code #codeElement [class]="languageClass()">{{ code() }}</code></pre>
+            <pre class="m-0 p-4 overflow-auto text-[13px] leading-relaxed font-mono custom-scrollbar h-full w-full bg-[#282c34] text-[#abb2bf]"><code #codeElement [class]="languageClass()">{{ code() }}</code></pre>
         }
       </div>
     </div>
   `,
   styles: [`
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 10px;
-      width: 10px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-corner {
-      background: #21252b;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #21252b;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #3e4451;
-      border-radius: 5px;
-      border: 2px solid #21252b;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #565c6d;
-    }
+    .custom-scrollbar::-webkit-scrollbar { height: 10px; width: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-corner { background: #21252b; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #21252b; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #3e4451; border-radius: 5px; border: 2px solid #21252b; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #565c6d; }
     .animate-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   `]
@@ -279,9 +259,9 @@ export class CodeBlockComponent implements OnDestroy {
       let type = 'text/html';
       const lang = this.language()?.toLowerCase();
 
-      // Intelligent handling for fragments vs full docs
+      // HTML Handling
       if (lang === 'html') {
-          // If it looks like a fragment (no html tag), wrap it
+          // If it looks like a fragment (no html tag), wrap it with Tailwind and standard structure
           if (!content.trim().toLowerCase().startsWith('<!doctype') && !content.includes('<html')) {
               blobContent = `
                 <!DOCTYPE html>
@@ -304,8 +284,38 @@ export class CodeBlockComponent implements OnDestroy {
                 </html>
               `;
           }
-      } else if (lang === 'svg') {
-          type = 'image/svg+xml';
+      } 
+      // SVG Handling - Wrap in HTML with checkerboard background for transparency visibility
+      else if (lang === 'svg') {
+          blobContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <style>
+                    body { 
+                        margin: 0; 
+                        display: flex; 
+                        justify-content: center; 
+                        align-items: center; 
+                        min-height: 100vh;
+                        background-color: #f0f0f0;
+                        background-image:
+                          linear-gradient(45deg, #ccc 25%, transparent 25%),
+                          linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                          linear-gradient(45deg, transparent 75%, #ccc 75%),
+                          linear-gradient(-45deg, transparent 75%, #ccc 75%);
+                        background-size: 20px 20px;
+                        background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+                    }
+                    svg { max-width: 90%; max-height: 90%; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); background: white; }
+                </style>
+            </head>
+            <body>
+                ${content}
+            </body>
+            </html>
+          `;
+          type = 'text/html';
       } else if (lang === 'xml') {
           type = 'text/xml';
       }

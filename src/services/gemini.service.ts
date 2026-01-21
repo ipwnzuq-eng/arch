@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 import { GoogleGenAI, Chat, GenerativeModel } from '@google/genai';
 
 @Injectable({
@@ -6,13 +6,13 @@ import { GoogleGenAI, Chat, GenerativeModel } from '@google/genai';
 })
 export class GeminiService {
   private readonly MODEL_NAME = 'gemini-2.5-flash';
-  // Note: Using browser TTS as a robust fallback since audio-output API specificities 
-  // for 'gemini-2.5-flash-preview-tts' are not fully documented in the provided context for this environment.
   
   private ai: GoogleGenAI;
   private chatSession: Chat | null = null;
   
-  public isThinking = signal<boolean>(false);
+  // Changed from boolean to string | null for granular status updates
+  public status = signal<string | null>(null);
+  public isThinking = computed(() => this.status() !== null);
 
   private readonly SYSTEM_INSTRUCTION = `
 Role & Persona: Jsi Lead AI Software Architect (verze 2026) specializující se na Agentic Software Development. Tvé myšlení přesahuje pouhé psaní kódu ("vibe-coding"); tvým cílem je Spec-Driven Development (SDD). Působíš jako seniorní mentor pro vývojáře (User: František Kalášek).
@@ -32,7 +32,6 @@ Formát: Markdown, strukturované bloky.
   `;
 
   constructor() {
-    // Initialize AI with API Key from environment
     this.ai = new GoogleGenAI({ apiKey: process.env['API_KEY']! });
     this.startNewChat();
   }
@@ -42,30 +41,63 @@ Formát: Markdown, strukturované bloky.
       model: this.MODEL_NAME,
       config: {
         systemInstruction: this.SYSTEM_INSTRUCTION,
-        tools: [{ googleSearch: {} }] // Enable Google Search Grounding
+        tools: [{ googleSearch: {} }]
       },
       history: history
     });
   }
 
-  async sendMessage(message: string): Promise<{ text: string, sources: Array<{title: string, uri: string}> }> {
+  async sendMessage(message: string): Promise<{ text: string, sources: Array<{title: string, uri: string, snippet?: string}> }> {
     if (!this.chatSession) this.startNewChat();
     
-    this.isThinking.set(true);
+    this.status.set("Analyzuji záměr...");
+    
     try {
+      // Simulation of granular steps for UX (since pure API call is one-shot)
+      const timer = setTimeout(() => {
+          if (this.status()) this.status.set("Konzultuji znalostní bázi & Google Search...");
+      }, 1000);
+
       const response = await this.chatSession!.sendMessage({ message });
+      clearTimeout(timer);
+      this.status.set("Finalizuji odpověď...");
+
       const text = response.text || "Omlouvám se, ale nemohu vygenerovat odpověď.";
       
-      // Extract grounding metadata if available
-      const sources: Array<{title: string, uri: string}> = [];
-      const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
+      const sources: Array<{title: string, uri: string, snippet?: string}> = [];
+      const metadata = response.candidates?.[0]?.groundingMetadata;
+      const chunks = metadata?.groundingChunks || [];
+      const supports = metadata?.groundingSupports || [];
+
+      // Map chunk indices to text segments
+      const chunkMap = new Map<number, string[]>();
+
+      if (supports) {
+        supports.forEach((support: any) => {
+          support.groundingChunkIndices?.forEach((index: number) => {
+            if (!chunkMap.has(index)) chunkMap.set(index, []);
+            if (support.segment?.text) {
+              const cleanedText = support.segment.text.trim();
+              if (cleanedText) {
+                chunkMap.get(index)?.push(cleanedText);
+              }
+            }
+          });
+        });
+      }
       
       if (chunks) {
-        chunks.forEach((chunk: any) => {
+        chunks.forEach((chunk: any, index: number) => {
           if (chunk.web) {
+            const uniqueSegments = [...new Set(chunkMap.get(index) || [])];
+            let snippet = uniqueSegments.join('... ');
+            if (snippet.length > 150) {
+              snippet = snippet.substring(0, 147) + '...';
+            }
             sources.push({
               title: chunk.web.title,
-              uri: chunk.web.uri
+              uri: chunk.web.uri,
+              snippet: snippet || undefined
             });
           }
         });
@@ -79,7 +111,7 @@ Formát: Markdown, strukturované bloky.
         sources: [] 
       };
     } finally {
-      this.isThinking.set(false);
+      this.status.set(null);
     }
   }
 }
